@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.png", "query": "?shot=cover&seed=1", "shows": "the Kestrel over the coast, the first beacon ring ahead, the full panel" },
+  { "name": "2-ring.png", "query": "?shot=ring&seed=1", "shows": "a beacon ring filling the view, a banked pass in the valley" },
+  { "name": "3-beacon.png", "query": "?shot=beacon&seed=1", "shows": "the distress beacon locked, the drop zone below, the crate ready" },
+  { "name": "4-landing.png", "query": "?shot=landing&seed=1", "shows": "short final on runway 18: gear down, flaps 70, the strip and the windsock ahead" }
+]
