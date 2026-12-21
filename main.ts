@@ -1,14 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Ridgewatch's hand-in (Node 22, standard library only). The game is this directory's game/
+// folder: plain static files a desktop browser loads offline (game/index.html and the ES modules
+// under game/src/, no library and no network request). This program copies game/ and screenshots/
+// from beside this file to /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library in vendor/makefun-game.ts.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// The four screenshots in screenshots/ are real renders of the game's own code, staged with its
+// ?shot= scenes (shots.json names each one and the query that stages it); the first by name is
+// the cover. Every cap below is the scorer's own, so a run here refuses what the gate would.
+//
+// Serve the game locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -43,12 +43,25 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  // One line for a local run: what went out, and where a person can look at it. The grader keeps
+  // a run's output, so this is read here, before submitting.
+  console.log(`Ridgewatch handed in: ${countFiles(join(out, 'game'))} game files and ${countFiles(join(out, 'screenshots'))} screenshots to ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+/** How many regular files (at any depth) a directory holds: what the hand-in line counts. */
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) total += countFiles(join(dir, entry.name));
+    else if (entry.isFile()) total += 1;
+  }
+  return total;
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----

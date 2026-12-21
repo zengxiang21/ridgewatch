@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-flight-game-20261220-1200/zengxiang21/ridgewatch/rank.svg)](https://make.fun/c/best-flight-game-20261220-1200)
 [![reward](https://make.fun/badge/best-flight-game-20261220-1200/zengxiang21/ridgewatch/reward.svg)](https://make.fun/c/best-flight-game-20261220-1200)
 
-An original flight game in plain JavaScript, made for make.fun's *Make the best flight game*
+An original flight game in plain JavaScript, made for make.fun's [Make the best flight game](https://make.fun/bounty/best-flight-game-20261220-1200)
 bounty. You fly the Kestrel L-4, a light rescue plane, out of a mountain strip: through beacon
 rings in the valley, down to a distress beacon to drop a supply crate, or home on a failing tank.
 A chase camera behind the tail, a full instrument panel, a living heightfield of ridges, forest,
@@ -98,3 +98,4 @@ test/sim.test.ts         the headless flight checks
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
