@@ -17,6 +17,7 @@ import { createRenderer } from './renderer.js';
 import { drawHud } from './hud.js';
 import { drawAircraft, drawRing, drawRunway, drawBeacon, drawDropZone, drawParticles, drawWindsock } from './worldArt.js';
 import { MISSION_DEFS, createMission, updateMission, missionTarget } from './missions.js';
+import { AIRSTRIP } from './config.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { stageShot } from './shots.js';
@@ -73,18 +74,35 @@ function message(text, color, big = false) {
 
 function startMission(index) {
   selected = index;
-  world.mission = createMission(MISSION_DEFS[index], terrain, seed);
-  resetAircraft(plane, { pos: { x: 0, y: 148 + 3, z: -300 } });
-  plane.onGround = true;
-  plane.throttle = 0.25;
-  plane.speed = 12;
+  const def = MISSION_DEFS[index];
+  world.mission = createMission(def, terrain, seed);
+  resetAircraft(plane, { pos: { x: 0, y: AIRSTRIP.elevation + 3, z: AIRSTRIP.z + 280 } });
+  plane.fuel = def.fuel;
+  // Each sortie starts where its brief says: on the runway, or already airborne with the tank low.
+  if (def.kind === 'return') {
+    const start = { x: AIRSTRIP.x - 1500, z: AIRSTRIP.z - 900 };
+    resetAircraft(plane, {
+      pos: { x: start.x, y: terrain.surface(start.x, start.z) + 380, z: start.z },
+      speed: 88,
+      throttle: 0.5,
+      fuel: def.fuel,
+      gear: false,
+    });
+    plane.onGround = false;
+  } else {
+    plane.throttle = 0.25;
+    plane.speed = 12;
+  }
+  // Point the nose at the first ring, so the route reads from the first frame.
+  const first = world.mission.rings[0];
+  if (first) plane.heading = Math.atan2(first.center.x - plane.pos.x, first.center.z - plane.pos.z);
   world.particles.length = 0;
   world.messages.length = 0;
   result = null;
   screen = 'play';
   updateCamera(camera, plane, 0, true);
   message(MISSION_DEFS[index].title.toUpperCase(), '#eef6fa', true);
-  message('THROTTLE UP WITH SHIFT - PULL UP WITH W', '#bedeeg');
+  message('THROTTLE UP WITH SHIFT - PULL UP WITH W', '#bedee6');
 }
 
 function finish(outcome) {
@@ -156,7 +174,8 @@ function stepPlay(dt) {
     spawnCrashParticles();
     audio.crash();
     updateMission(world.mission, plane, {}, dt);
-    setTimeout(() => finish('failed'), 900);
+    updateParticles(dt);
+    setTimeout(() => finish('failed'), 1400);
     return 'crashed';
   }
 
@@ -230,18 +249,20 @@ function draw() {
 
   drawRunway(ctx, camera, terrain);
   drawWindsock(ctx, camera);
-  for (const ring of world.mission.rings) {
-    drawRing(ctx, camera, ring, {
-      highlight: ring === world.mission.rings[world.mission.ringIndex],
-      passed: ring.passed,
-    });
+  // Only the next two rings are drawn, and only while they are near: the route ahead, not a
+  // constellation of gates over the horizon.
+  for (let i = world.mission.ringIndex; i < Math.min(world.mission.rings.length, world.mission.ringIndex + 2); i++) {
+    const ring = world.mission.rings[i];
+    const at = project(camera, ring.center);
+    if (!at || at.distance > 2600) continue;
+    drawRing(ctx, camera, ring, { highlight: i === world.mission.ringIndex, passed: ring.passed });
   }
   if (world.mission.beacon) drawBeacon(ctx, camera, world.mission.beacon, world.mission.locked);
   if (world.mission.dropZone) drawDropZone(ctx, camera, world.mission.dropZone, terrain);
   drawParticles(ctx, camera, world.particles);
   if (camera.mode === CHASE && plane.alive) drawAircraft(ctx, plane);
 
-  if (shot || screen === 'play' || screen === 'paused') {
+  if (screen === 'play' || screen === 'paused') {
     drawHud(ctx, {
       plane,
       mission: world.mission,
@@ -351,7 +372,7 @@ function drawBriefing() {
     ctx.lineWidth = active ? 2 : 1;
     ctx.stroke();
     ctx.textAlign = 'left';
-    ctx.fillStyle = active ? '#5fe7ff' : '#bedeeg';
+    ctx.fillStyle = active ? '#5fe7ff' : '#bedee6';
     ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(def.title, x + 24, y + 46);
     ctx.fillStyle = 'rgba(226, 240, 246, 0.85)';
@@ -448,6 +469,12 @@ if (shot) {
 
 // A developer handle for the kit's check and for poking at the game from the console.
 window.ridgewatch = { world, startMission, get screen() { return screen; } };
+
+
+
+
+
+
 
 
 

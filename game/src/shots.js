@@ -55,8 +55,8 @@ export function stageShot(name, world) {
   switch (name) {
     case 'ring': {
       world.mission = createMission(MISSION_DEFS[0], terrain, 1);
-      place(plane, terrain, { x: -420, z: -1650, altitude: 330, heading: 0.9, pitch: 0.04, roll: -0.42, speed: 104, throttle: 0.72 });
-      world.mission.rings = [ringAhead(plane, 250), ...world.mission.rings.slice(1)];
+      place(plane, terrain, { x: -1250, z: -1620, altitude: 340, heading: 1.02, pitch: 0.04, roll: -0.4, speed: 104, throttle: 0.72 });
+      world.mission.rings[3] = ringAhead(plane, 250);
       world.mission.ringIndex = 3;
       messages.push({ text: 'RING 3/8  +12s', color: '#5fe7ff', big: true, at: performance.now() });
       break;
@@ -135,8 +135,10 @@ export function stageShot(name, world) {
       break;
     }
   }
-  return { screen: 'play' };
+  return { screen: name === 'briefing' ? 'briefing' : name === 'title' ? 'title' : 'play' };
 }
+
+
 
 
 

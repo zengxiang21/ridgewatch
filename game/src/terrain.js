@@ -5,9 +5,9 @@ import { AIRSTRIP, PALETTE, WORLD } from './config.js';
 import { clamp, lerp, smoothstep } from './math.js';
 import { fbm, ridged } from './noise.js';
 
-/** The grid the analytic field is baked into: 512 x 512 cells of 16 m, covering the world square. */
-const N = 512;
-const CELL = 16;
+/** The grid the analytic field is baked into: 1024 x 1024 cells of 8 m, covering the world square. */
+const N = 1024;
+const CELL = 8;
 const ORIGIN = -4096;
 
 /** Where the sun is, for the baked shading: low over the southern ridges, a late-afternoon light. */
@@ -154,4 +154,5 @@ export function buildTerrain(seed) {
 
   return { heights, colors, height, color, colorSmooth, surface, resolution: N, cellSize: CELL };
 }
+
 
